@@ -80,4 +80,30 @@ static inline int string_ends_with(String string, String end) {
     return string_equal((String) {string.data + string.count - end.count, end.count}, end);
 }
 
+static inline String string_chop_left(String *string, int count) {
+    String result;
+    if (count > string->count) {
+        result = *string;
+        string->data += string->count;
+        string->count = 0;
+    } else {
+        result = (String) {string->data, count};
+        string->data += count;
+        string->count -= count;
+    }
+    return result;
+}
+
+static inline String string_chop_right(String *string, int count) {
+    String result;
+    if (count > string->count) {
+        result = *string;
+        string->count = 0;
+    } else {
+        result = (String) {string->data + string->count - count, count};
+        string->count -= count;
+    }
+    return result;
+}
+
 #endif // _TEXT_H
