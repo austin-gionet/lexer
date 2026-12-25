@@ -90,14 +90,14 @@ static inline Token lexer_next(Lexer *lexer) {
     };
 
     int pair_hit = -1;
-    int string_count = 0;
+    int pair_count = 0;
 
     for (int i = 0; i < (int)ARRAY_COUNT(SYMBOL_STRING_PAIRS); i++) {
         Token_String_Pair pair = SYMBOL_STRING_PAIRS[i];
 
-        if (string_starts_with(view, pair.string) && pair.string.count > string_count) {
+        if (string_starts_with(view, pair.string) && pair.string.count > pair_count) {
             pair_hit = i;
-            string_count = pair.string.count;
+            pair_count = pair.string.count;
         }
     }
 
