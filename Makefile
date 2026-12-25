@@ -7,5 +7,5 @@ NO_LIBC= \
 		-fno-tree-loop-distribute-patterns
 
 lexer: lexer.c \
-	arena.h lexer.h print.h system.h text.h
+	arena.h lexer.h print.h text.h
 	$(CC) $(NO_LIBC) $(C_FLAGS) -o lexer lexer.c
