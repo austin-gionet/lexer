@@ -54,22 +54,22 @@ typedef struct {
 
 typedef struct {
     String source;
-    String view;
+    int position;
 } Lexer;
 
 static inline Lexer lexer_new(String source) {
     return (Lexer) {
         .source = source,
-        .view = source,
+        .position = 0,
     };
 }
 
 static inline Token lexer_next(Lexer *lexer) {
-    String view = lexer->view;
+    String view = string_chop_left(lexer->source, lexer->position);
     view = string_strip_left(view);
 
     if (view.count <= 0) {
-        lexer->view = view;
+        lexer->position = view.data - lexer->source.data;
         return (Token) {.type = TOKEN_END_OF_FILE};
     }
 
@@ -95,7 +95,7 @@ static inline Token lexer_next(Lexer *lexer) {
     for (int i = 0; i < (int)LEXER_ARRAY_COUNT(SYMBOL_PAIRS); i++) {
         Token_Pair pair = SYMBOL_PAIRS[i];
 
-        if (string_starts_with(view, pair.string) && pair.string.count > pair_count) {
+        if (pair.string.count > pair_count) if (string_starts_with(view, pair.string)) {
             pair_hit = i;
             pair_count = pair.string.count;
         }
@@ -103,7 +103,8 @@ static inline Token lexer_next(Lexer *lexer) {
 
     if (pair_hit >= 0) {
         Token_Pair pair = SYMBOL_PAIRS[pair_hit];
-        lexer->view = string_chop_left(view, pair.string.count);
+        view = string_chop_left(view, pair.string.count);
+        lexer->position = view.data - lexer->source.data;
         return pair.token;
     }
 
@@ -119,7 +120,8 @@ static inline Token lexer_next(Lexer *lexer) {
             factor *= 10;
         }
 
-        lexer->view = string_chop_left(view, count);
+        view = string_chop_left(view, count);
+        lexer->position = view.data - lexer->source.data;
         return (Token) {
             .type = TOKEN_WHOLE,
             .whole = whole,
@@ -133,12 +135,14 @@ static inline Token lexer_next(Lexer *lexer) {
         for (; view.data[count] != '"' && count < view.count; count++) {}
 
         if (count >= view.count) {
-            lexer->view = string_chop_left(view, view.count);
+            view = string_chop_left(view, view.count);
+            lexer->position = view.data - lexer->source.data;
             return (Token) {.type = TOKEN_INVALID};
         }
 
         String string = {view.data, count};
-        lexer->view = string_chop_left(view, count + 1);
+        view = string_chop_left(view, count + 1);
+        lexer->position = view.data - lexer->source.data;
         return (Token) {
             .type = TOKEN_STRING,
             .string = string,
@@ -160,7 +164,8 @@ static inline Token lexer_next(Lexer *lexer) {
         for (; (is_alphanumeric(view.data[count]) || view.data[count] == '_') && count < view.count; count++) {}
 
         String identifier = {view.data, count};
-        lexer->view = string_chop_left(view, count);
+        view = string_chop_left(view, count);
+        lexer->position = view.data - lexer->source.data;
         
         for (int i = 0; i < (int)LEXER_ARRAY_COUNT(IDENTIFIER_PAIRS); i++) {
             Token_Pair pair = IDENTIFIER_PAIRS[i];
@@ -175,7 +180,8 @@ static inline Token lexer_next(Lexer *lexer) {
         };
     }
 
-    lexer->view = string_chop_left(view, 1);
+    view = string_chop_left(view, 1);
+    lexer->position = view.data - lexer->source.data;
     return (Token) {.type = TOKEN_INVALID};
 }
 
