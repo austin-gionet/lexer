@@ -22,10 +22,8 @@
         } \
     } while (0)
 
-#define PRINT_CAPACITY (4 * 1 << 10)
-
 static inline void print(const char *format, ...) {
-    char buffer[PRINT_CAPACITY];
+    char buffer[4 * 1 << 10];
     int length = 0;
 
     __builtin_va_list list;
