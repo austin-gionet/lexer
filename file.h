@@ -1,14 +1,14 @@
 #ifndef _FILE_H
 #define _FILE_H
 
-typedef enum {
-    FILE_READ = 0,
-    FILE_WRITE = 1 << 0,
-    FILE_CREATE = 1 << 1,
-    FILE_APPEND = 1 << 2,
-} File_Flags;
-
 typedef int File;
+
+typedef enum {
+    FILE_OPEN_READ = 0,
+    FILE_OPEN_WRITE = 1 << 0,
+    FILE_OPEN_CREATE = 1 << 1,
+    FILE_OPEN_APPEND = 1 << 2,
+} File_Open_Flags;
 
 static const File FILE_STDIN = 0;
 static const File FILE_STDOUT = 1;
@@ -18,26 +18,26 @@ static inline int file_valid(File file) {
     return file >= 0; 
 }
 
-static inline File file_open(const char *path, File_Flags flags) {
-    int open_flags;
+static inline File file_open(const char *path, File_Open_Flags open_flags) {
+    int flags;
 
-    if ((flags & FILE_WRITE) > 0) {
-        open_flags = 1;
-        if ((flags & FILE_APPEND) > 0) {
-            open_flags |= 1024;
+    if ((open_flags & FILE_OPEN_WRITE) > 0) {
+        flags = 1;
+        if ((open_flags & FILE_OPEN_APPEND) > 0) {
+            flags |= 1024;
         } else {
-            open_flags |= 512;
+            flags |= 512;
         }
     } else {
-        open_flags = 0;
-        if ((flags & FILE_APPEND) > 0) return -1;
+        flags = 0;
+        if ((open_flags & FILE_OPEN_APPEND) > 0) return -1;
     }
-    if ((flags & FILE_CREATE) > 0) open_flags |= 64;
+    if ((open_flags & FILE_OPEN_CREATE) > 0) flags |= 64;
 
     register int _rax __asm__("rax");
     register const char *_rdi __asm__("rdi") = path;
     (void)_rdi;
-    register int _rsi __asm__("rsi") = open_flags;
+    register int _rsi __asm__("rsi") = flags;
     (void)_rsi;
     __asm__ volatile (
         "movq $2, %rax\n"
