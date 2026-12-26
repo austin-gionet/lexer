@@ -29,11 +29,11 @@ void _start() {
     }
 
     char source_data[SOURCE_CAPACITY];
-    String source = {source_data, SOURCE_CAPACITY};
-    source.count = file_read(file, source_data, SOURCE_CAPACITY);
+    int source_count = file_read(file, source_data, SOURCE_CAPACITY);
 
-    print("{s}\n", source.data, source.count);
+    print("{s}\n", source_data, source_count);
 
+    String source = {source_data, source_count};
     Lexer lexer = lexer_new(source);
     Token token;
     for (;;) {
