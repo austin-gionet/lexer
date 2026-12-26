@@ -50,7 +50,7 @@ typedef struct {
 typedef struct {
     Token token;
     String string;
-} Token_String_Pair;
+} Token_Pair;
 
 typedef struct {
     String source;
@@ -73,7 +73,7 @@ static inline Token lexer_next(Lexer *lexer) {
         return (Token) {.type = TOKEN_END_OF_FILE};
     }
 
-    static const Token_String_Pair SYMBOL_STRING_PAIRS[] = {
+    static const Token_Pair SYMBOL_PAIRS[] = {
         {{.type = TOKEN_PLUS}, STRING_LITERAL("+")},
         {{.type = TOKEN_MINUS}, STRING_LITERAL("-")},
         {{.type = TOKEN_ASTERISK}, STRING_LITERAL("*")},
@@ -92,8 +92,8 @@ static inline Token lexer_next(Lexer *lexer) {
     int pair_hit = -1;
     int pair_count = 0;
 
-    for (int i = 0; i < (int)ARRAY_COUNT(SYMBOL_STRING_PAIRS); i++) {
-        Token_String_Pair pair = SYMBOL_STRING_PAIRS[i];
+    for (int i = 0; i < (int)ARRAY_COUNT(SYMBOL_PAIRS); i++) {
+        Token_Pair pair = SYMBOL_PAIRS[i];
 
         if (string_starts_with(view, pair.string) && pair.string.count > pair_count) {
             pair_hit = i;
@@ -102,7 +102,7 @@ static inline Token lexer_next(Lexer *lexer) {
     }
 
     if (pair_hit >= 0) {
-        Token_String_Pair pair = SYMBOL_STRING_PAIRS[pair_hit];
+        Token_Pair pair = SYMBOL_PAIRS[pair_hit];
         lexer->view = string_chop_left(view, pair.string.count);
         return pair.token;
     }
@@ -145,7 +145,7 @@ static inline Token lexer_next(Lexer *lexer) {
         };
     }
 
-    static const Token_String_Pair IDENTIFIER_STRING_PAIRS[] = {
+    static const Token_Pair IDENTIFIER_PAIRS[] = {
         {{.type = TOKEN_BOOLEAN, .boolean = 1}, STRING_LITERAL("true")},
         {{.type = TOKEN_BOOLEAN, .boolean = 0}, STRING_LITERAL("false")},
 
@@ -162,8 +162,8 @@ static inline Token lexer_next(Lexer *lexer) {
         String identifier = {view.data, count};
         lexer->view = string_chop_left(view, count);
         
-        for (int i = 0; i < (int)ARRAY_COUNT(IDENTIFIER_STRING_PAIRS); i++) {
-            Token_String_Pair pair = IDENTIFIER_STRING_PAIRS[i];
+        for (int i = 0; i < (int)ARRAY_COUNT(IDENTIFIER_PAIRS); i++) {
+            Token_Pair pair = IDENTIFIER_PAIRS[i];
             if (string_equal(identifier, pair.string)) {
                 return pair.token;
             }
@@ -179,7 +179,7 @@ static inline Token lexer_next(Lexer *lexer) {
     return (Token) {.type = TOKEN_INVALID};
 }
 
-static inline void print_token(Token token) {
+static inline void token_print(Token token) {
     // TODO: Update the array when new tokens are added.
     static const String TOKEN_TYPE_STRINGS[] = {
         [TOKEN_END_OF_FILE] = STRING_LITERAL("TOKEN_END_OF_FILE"),

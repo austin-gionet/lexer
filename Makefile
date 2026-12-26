@@ -6,6 +6,5 @@ NO_LIBC= \
 	   	-fno-stack-check -fno-stack-protector \
 		-fno-tree-loop-distribute-patterns
 
-lexer: lexer.c \
-	arena.h lexer.h print.h text.h
+lexer: lexer.c *.h
 	$(CC) $(NO_LIBC) $(C_FLAGS) -o lexer lexer.c
