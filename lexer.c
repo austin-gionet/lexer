@@ -22,7 +22,7 @@ void _start() {
     int result = 0;
 
     const char *path = "./lexer.config";
-    File file = file_open(path, FILE_ACCESS_READ, 0);
+    File file = file_open(path, FILE_READ);
     if (!file_valid(file)) {
         print("Couldn't open `{s}`.\n", path, cstring_count(path));
         return_defer(1);

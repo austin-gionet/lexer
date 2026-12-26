@@ -2,63 +2,57 @@
 #define _FILE_H
 
 typedef enum {
-    FILE_ACCESS_READ,
-    FILE_ACCESS_WRITE,
-    FILE_ACCESS_APPEND,
-} File_Access;
+    FILE_READ = 0,
+    FILE_WRITE = 1 << 0,
+    FILE_CREATE = 1 << 1,
+    FILE_APPEND = 1 << 2,
+} File_Flags;
 
-typedef struct {
-    int fd;
-    File_Access access;
-} File;
+typedef int File;
 
-static const File FILE_INVALID = {.fd = -1};
-
-static const File FILE_STDIN = {.fd = 0, .access = FILE_ACCESS_READ};
-static const File FILE_STDOUT = {.fd = 1, .access = FILE_ACCESS_WRITE};
-static const File FILE_STDERR = {.fd = 2, .access = FILE_ACCESS_WRITE};
+static const File FILE_STDIN = 0;
+static const File FILE_STDOUT = 1;
+static const File FILE_STDERR = 2;
 
 static inline int file_valid(File file) {
-    return file.fd >= 0;
+    return file >= 0; 
 }
 
-static inline File file_open(const char *path, File_Access access, int create) {
-    int flags;
-    switch (access) {
-    case FILE_ACCESS_READ:
-        flags = 0;
-        break;
-    case FILE_ACCESS_WRITE:
-        flags = 0x201;
-        break;
-    case FILE_ACCESS_APPEND:
-        flags = 0x401;
-        break;
-    default: return FILE_INVALID;
+static inline File file_open(const char *path, File_Flags flags) {
+    int open_flags;
+
+    if ((flags & FILE_WRITE) > 0) {
+        open_flags = 1;
+        if ((flags & FILE_APPEND) > 0) {
+            open_flags |= 1024;
+        } else {
+            open_flags |= 512;
+        }
+    } else {
+        open_flags = 0;
+        if ((flags & FILE_APPEND) > 0) return -1;
     }
-    if (create) flags |= 0x40;
+    if ((flags & FILE_CREATE) > 0) open_flags |= 64;
 
     register int _rax __asm__("rax");
     register const char *_rdi __asm__("rdi") = path;
     (void)_rdi;
-    register int _rsi __asm__("rsi") = flags;
+    register int _rsi __asm__("rsi") = open_flags;
     (void)_rsi;
     __asm__ volatile (
         "movq $2, %rax\n"
         "movq $0x1FF, %rdx\n"
         "syscall\n"
     );
-    int fd = _rax;
-    if (fd < 0) {
-        return FILE_INVALID;
-    }
-    return (File) {.fd = fd, .access = access};
+    int file = _rax;
+    if (file < 0) return -1;
+    return file;
 }
 
 static inline void file_close(File file) {
     if (!file_valid(file)) return;
 
-    register int _rdi __asm__("rdi") = file.fd;
+    register int _rdi __asm__("rdi") = file;
     (void)_rdi;
     __asm__ volatile (
         "movq $3, %rax\n"
@@ -68,10 +62,9 @@ static inline void file_close(File file) {
 
 static inline int file_read(File file, char *data, int count) {
     if (!file_valid(file)) return 0;
-    if (file.access != FILE_ACCESS_READ) return 0;
 
     register int _rax __asm__("rax") = 0;
-    register int _rdi __asm__("rdi") = file.fd;
+    register int _rdi __asm__("rdi") = file;
     (void)_rdi;
     register void *_rsi __asm__("rsi") = (void *)data;
     (void)_rsi;
@@ -86,10 +79,9 @@ static inline int file_read(File file, char *data, int count) {
 
 static inline int file_write(File file, const char *data, int count) {
     if (!file_valid(file)) return 0;
-    if (file.access == FILE_ACCESS_READ) return 0;
 
     register int _rax __asm__("rax") = 1;
-    register int _rdi __asm__("rdi") = file.fd;
+    register int _rdi __asm__("rdi") = file;
     (void)_rdi;
     register const void *_rsi __asm__("rsi") = (const void *)data;
     (void)_rsi;
@@ -126,7 +118,7 @@ static inline int file_size(File file) {
         long __glibc_reserved[3];
     } st;
 
-    register int _rdi __asm__("rdi") = file.fd;
+    register int _rdi __asm__("rdi") = file;
     (void)_rdi;
     register struct stat *_rsi __asm__("rsi") = &st;
     (void)_rsi;
