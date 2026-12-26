@@ -16,7 +16,7 @@ static inline _Noreturn void exit(int status) {
     for (;;) {}
 }
 
-#define FILE_CAPACITY (16 * 1 << 10)
+#define SOURCE_CAPACITY (16 * 1 << 10)
 
 void _start() {
     int result = 0;
@@ -27,12 +27,11 @@ void _start() {
         print("Couldn't open `{s}`.\n", path, cstring_count(path));
         return_defer(1);
     }
-    print("Opened `{s}`.\n", path, cstring_count(path));
 
-    char file_data[FILE_CAPACITY];
-    int read_count = file_read(file, file_data, FILE_CAPACITY);
+    char source_data[SOURCE_CAPACITY];
+    String source = {source_data, SOURCE_CAPACITY};
+    source.count = file_read(file, source_data, SOURCE_CAPACITY);
 
-    String source = {file_data, read_count};
     print("{s}\n", source.data, source.count);
 
     Lexer lexer = lexer_new(source);

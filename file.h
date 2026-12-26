@@ -26,7 +26,6 @@ static inline File file_open(const char *path, File_Access access, int create) {
     int flags;
     switch (access) {
     case FILE_ACCESS_READ:
-        if (create) return FILE_INVALID;
         flags = 0;
         break;
     case FILE_ACCESS_WRITE:
