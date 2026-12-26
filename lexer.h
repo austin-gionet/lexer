@@ -4,7 +4,7 @@
 #include "print.h"
 #include "text.h"
 
-#define ARRAY_COUNT(array) (sizeof(array) / sizeof(*(array)))
+#define LEXER_ARRAY_COUNT(array) (sizeof(array) / sizeof(*(array)))
 
 typedef enum {
     TOKEN_END_OF_FILE,
@@ -92,7 +92,7 @@ static inline Token lexer_next(Lexer *lexer) {
     int pair_hit = -1;
     int pair_count = 0;
 
-    for (int i = 0; i < (int)ARRAY_COUNT(SYMBOL_PAIRS); i++) {
+    for (int i = 0; i < (int)LEXER_ARRAY_COUNT(SYMBOL_PAIRS); i++) {
         Token_Pair pair = SYMBOL_PAIRS[i];
 
         if (string_starts_with(view, pair.string) && pair.string.count > pair_count) {
@@ -162,7 +162,7 @@ static inline Token lexer_next(Lexer *lexer) {
         String identifier = {view.data, count};
         lexer->view = string_chop_left(view, count);
         
-        for (int i = 0; i < (int)ARRAY_COUNT(IDENTIFIER_PAIRS); i++) {
+        for (int i = 0; i < (int)LEXER_ARRAY_COUNT(IDENTIFIER_PAIRS); i++) {
             Token_Pair pair = IDENTIFIER_PAIRS[i];
             if (string_equal(identifier, pair.string)) {
                 return pair.token;

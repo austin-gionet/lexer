@@ -41,7 +41,7 @@ static inline File file_open(const char *path, File_Flags flags) {
     (void)_rsi;
     __asm__ volatile (
         "movq $2, %rax\n"
-        "movq $0x1FF, %rdx\n"
+        "movq $0x1A4, %rdx\n"
         "syscall\n"
     );
     int file = _rax;
