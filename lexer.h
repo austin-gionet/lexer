@@ -1,7 +1,7 @@
 #ifndef _LEXER_H
 #define _LEXER_H
 
-#include "print.h"
+#include "basic.h"
 #include "text.h"
 
 #define LEXER_ARRAY_COUNT(array) (sizeof(array) / sizeof(*(array)))

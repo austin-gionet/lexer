@@ -7,15 +7,6 @@
         goto defer; \
     } while (0)
 
-static inline _Noreturn void exit(int status) {
-    (void)status;
-    __asm__ volatile (
-        "movq $60, %rax\n"
-        "syscall\n"
-    );
-    for (;;) {}
-}
-
 #define SOURCE_CAPACITY (16 * 1 << 10)
 
 void _start() {

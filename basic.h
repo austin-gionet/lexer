@@ -1,7 +1,7 @@
-#ifndef _PRINT_H
-#define _PRINT_H
+#ifndef _BASIC_H
+#define _BASIC_H
 
-#define PRINT_ASSERT(assertion) \
+#define ASSERT(assertion) \
     do { \
         if (!(assertion)) { \
             register const char *_rsi __asm__("rsi") = "Assertion `" #assertion "` failed.\n"; \
@@ -88,11 +88,11 @@ static inline void print(const char *format, ...) {
             }
         } break;
 
-        default: PRINT_ASSERT(0 && "Invalid format; expected `{i}`, `{b}`, `{c}`, or `{s}`.");
+        default: ASSERT(0 && "Invalid format; expected `{i}`, `{b}`, `{c}`, or `{s}`.");
         }
 
         i++;
-        PRINT_ASSERT(format[i] == '}' && "Invalid format; must enclose curly brackets: `{?}`.");
+        ASSERT(format[i] == '}' && "Invalid format; must enclose curly brackets: `{?}`.");
     }
     __builtin_va_end(list);
 
@@ -109,4 +109,13 @@ static inline void print(const char *format, ...) {
     );
 }
 
-#endif // _PRINT_H
+static inline _Noreturn void exit(int status) {
+    (void)status;
+    __asm__ volatile (
+        "movq $60, %rax\n"
+        "syscall\n"
+    );
+    for (;;) {}
+}
+
+#endif // _BASIC_H
