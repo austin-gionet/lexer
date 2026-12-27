@@ -151,32 +151,55 @@ static inline Token lexer_next(Lexer *lexer, Arena *arena) {
 
     if (view.data[0] == '"') {
         view = string_chop_left(view, 1);
-        
-        int count = 0;
-        while(view.data[count] != '"'
-            && view.data[count] != '\n'
-            && count < view.count) count++;
 
-        if (count >= view.count) {
-            view = string_chop_left(view, view.count);
+        int escaped_count = 0;
+        for (; escaped_count < view.count; escaped_count++) {
+            if (view.data[escaped_count] == '\n') break;
+
+            if (view.data[escaped_count] == '\\') {
+                escaped_count++;
+                continue;
+            }
+
+            if (view.data[escaped_count] == '"') break;
+        }
+
+        if (escaped_count >= view.count) {
+            lexer->position = lexer->source.count;
+            return (Token) {.type = TOKEN_INVALID};
+        }
+
+        if (view.data[escaped_count] == '\n') {
+            view = string_chop_left(view, escaped_count + 1);
             lexer->position = view.data - lexer->source.data;
             return (Token) {.type = TOKEN_INVALID};
         }
 
-        if (view.data[count] == '\n') {
-            view = string_chop_left(view, count + 1);
-            lexer->position = view.data - lexer->source.data;
-            return (Token) {
-                .type = TOKEN_INVALID,
-            };
+        const char *escaped_data = view.data;
+
+        view = string_chop_left(view, escaped_count + 1);
+        lexer->position = view.data - lexer->source.data;
+
+        int count = 0;
+        for (int i = 0; i < escaped_count; i++) {
+            count++;
+
+            if (escaped_data[i] == '\\') {
+                i++;
+                continue;
+            }
         }
 
-        String string = {view.data, count};
-        view = string_chop_left(view, count + 1);
-        lexer->position = view.data - lexer->source.data;
+        count = 0;
+        char *data = arena_alloc(arena, count);
+        for (int i = 0; i < escaped_count; i++) {
+            if (escaped_data[i] == '\\') i++;
+            data[count++] = escaped_data[i];
+        }
+
         return (Token) {
             .type = TOKEN_STRING,
-            .string = string,
+            .string = (String) {data, count},
         };
     }
 
