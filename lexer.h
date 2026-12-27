@@ -19,7 +19,11 @@ typedef enum {
     TOKEN_MINUS,
     TOKEN_ASTERISK,
     TOKEN_SLASH,
+
     TOKEN_PERIOD,
+    TOKEN_COMMA,
+    TOKEN_COLON,
+    TOKEN_SEMICOLON,
 
     TOKEN_OPEN_BRACKET,
     TOKEN_CLOSE_BRACKET,
@@ -84,7 +88,11 @@ static inline Token lexer_next(Lexer *lexer) {
         {{.type = TOKEN_MINUS}, STRING_LITERAL("-")},
         {{.type = TOKEN_ASTERISK}, STRING_LITERAL("*")},
         {{.type = TOKEN_SLASH}, STRING_LITERAL("/")},
+
         {{.type = TOKEN_PERIOD}, STRING_LITERAL(".")},
+        {{.type = TOKEN_COMMA}, STRING_LITERAL(",")},
+        {{.type = TOKEN_COLON}, STRING_LITERAL(":")},
+        {{.type = TOKEN_SEMICOLON}, STRING_LITERAL(";")},
 
         {{.type = TOKEN_OPEN_BRACKET}, STRING_LITERAL("(")},
         {{.type = TOKEN_CLOSE_BRACKET}, STRING_LITERAL(")")},
@@ -222,7 +230,11 @@ static inline void token_print(Token token) {
         [TOKEN_MINUS] = STRING_LITERAL("TOKEN_MINUS"),
         [TOKEN_ASTERISK] = STRING_LITERAL("TOKEN_ASTERISK"),
         [TOKEN_SLASH] = STRING_LITERAL("TOKEN_SLASH"),
+
         [TOKEN_PERIOD] = STRING_LITERAL("TOKEN_PERIOD"),
+        [TOKEN_COMMA] = STRING_LITERAL("TOKEN_COMMA"),
+        [TOKEN_COLON] = STRING_LITERAL("TOKEN_COLON"),
+        [TOKEN_SEMICOLON] = STRING_LITERAL("TOKEN_SEMICOLON"),
 
         [TOKEN_OPEN_BRACKET] = STRING_LITERAL("TOKEN_OPEN_BRACKET"),
         [TOKEN_CLOSE_BRACKET] = STRING_LITERAL("TOKEN_CLOSE_BRACKET"),
