@@ -22,7 +22,7 @@
         } \
     } while (0)
 
-#define ARENA_CAPACITY (4 * 1 << 10)
+#define ARENA_CAPACITY (16 * 1 << 10)
 
 typedef struct {
     char buffer[ARENA_CAPACITY];
