@@ -132,12 +132,22 @@ static inline Token lexer_next(Lexer *lexer) {
         view = string_chop_left(view, 1);
         
         int count = 0;
-        for (; view.data[count] != '"' && count < view.count; count++) {}
+        while(view.data[count] != '"'
+            && view.data[count] != '\n'
+            && count < view.count) count++;
 
         if (count >= view.count) {
             view = string_chop_left(view, view.count);
             lexer->position = view.data - lexer->source.data;
             return (Token) {.type = TOKEN_INVALID};
+        }
+
+        if (view.data[count] == '\n') {
+            view = string_chop_left(view, count + 1);
+            lexer->position = view.data - lexer->source.data;
+            return (Token) {
+                .type = TOKEN_INVALID,
+            };
         }
 
         String string = {view.data, count};
