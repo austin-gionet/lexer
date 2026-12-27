@@ -1,5 +1,5 @@
 CC=gcc
-C_FLAGS=-std=c99 -Wall -Wextra
+C_FLAGS=-O0 -std=c99 -Wall -Wextra
 NO_LIBC= \
 		-ffreestanding -nostdinc -nostdlib \
 	   	-fno-builtin -fno-builtin-memcpy -fno-builtin-memset \
