@@ -26,9 +26,11 @@ void _start() {
 
     String source = {source_data, source_count};
     Lexer lexer = lexer_new(source);
+    Arena arena;
+    arena.offset = 0;
     Token token;
     for (;;) {
-        token = lexer_next(&lexer);
+        token = lexer_next(&lexer, &arena);
         if (token.type == TOKEN_END_OF_FILE) break;
         token_print(token);
     }

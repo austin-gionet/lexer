@@ -118,4 +118,10 @@ static inline _Noreturn void exit(int status) {
     for (;;) {}
 }
 
+static inline void copy(void *to, const void *from, int count) {
+    for (int i = 0; i < count; i++) {
+        *(char *)(to + i) = *(const char *)(from + i);
+    }
+}
+
 #endif // _BASIC_H

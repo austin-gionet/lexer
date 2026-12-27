@@ -1,6 +1,7 @@
 #ifndef _LEXER_H
 #define _LEXER_H
 
+#include "arena.h"
 #include "basic.h"
 #include "text.h"
 
@@ -74,7 +75,7 @@ static inline Lexer lexer_new(String source) {
     };
 }
 
-static inline Token lexer_next(Lexer *lexer) {
+static inline Token lexer_next(Lexer *lexer, Arena *arena) {
     String view = string_chop_left(lexer->source, lexer->position);
     view = string_strip_left(view);
 
@@ -179,7 +180,7 @@ static inline Token lexer_next(Lexer *lexer) {
         };
     }
 
-    static const Token_Pair IDENTIFIER_PAIRS[] = {
+    static const Token_Pair KEYWORD_PAIRS[] = {
         {{.type = TOKEN_BOOLEAN, .boolean = 1}, STRING_LITERAL("true")},
         {{.type = TOKEN_BOOLEAN, .boolean = 0}, STRING_LITERAL("false")},
 
@@ -193,20 +194,23 @@ static inline Token lexer_next(Lexer *lexer) {
         int count = 0;
         for (; (is_alphanumeric(view.data[count]) || view.data[count] == '_') && count < view.count; count++) {}
 
-        String identifier = {view.data, count};
+        String string = {view.data, count};
+
         view = string_chop_left(view, count);
         lexer->position = view.data - lexer->source.data;
         
-        for (int i = 0; i < (int)LEXER_ARRAY_COUNT(IDENTIFIER_PAIRS); i++) {
-            Token_Pair pair = IDENTIFIER_PAIRS[i];
-            if (string_equal(identifier, pair.string)) {
+        for (int i = 0; i < (int)LEXER_ARRAY_COUNT(KEYWORD_PAIRS); i++) {
+            Token_Pair pair = KEYWORD_PAIRS[i];
+            if (string_equal(string, pair.string)) {
                 return pair.token;
             }
         }
 
+        char *data = arena_alloc(arena, count);
+        copy(data, string.data, count);
         return (Token) {
             .type = TOKEN_IDENTIFIER,
-            .identifier = identifier,
+            .identifier = (String) {data, count},
         };
     }
 
