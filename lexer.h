@@ -154,12 +154,6 @@ static inline Token lexer_next(Lexer *lexer, Arena *arena) {
         int escaped_count = 0;
         for (; escaped_count < view.count; escaped_count++) {
             if (view.data[escaped_count] == '\n') break;
-
-            if (view.data[escaped_count] == '\\') {
-                escaped_count++;
-                continue;
-            }
-
             if (view.data[escaped_count] == '"') break;
         }
 
@@ -182,17 +176,11 @@ static inline Token lexer_next(Lexer *lexer, Arena *arena) {
         int count = 0;
         for (int i = 0; i < escaped_count; i++) {
             count++;
-
-            if (escaped_data[i] == '\\') {
-                i++;
-                continue;
-            }
         }
 
         count = 0;
         char *data = arena_alloc(arena, count);
         for (int i = 0; i < escaped_count; i++) {
-            if (escaped_data[i] == '\\') i++;
             data[count++] = escaped_data[i];
         }
 
