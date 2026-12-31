@@ -34,63 +34,67 @@ static inline File file_open(const char *path, File_Open_Flags open_flags) {
     }
     if ((open_flags & FILE_OPEN_CREATE) > 0) flags |= 64;
 
-    register int _rax __asm__("rax");
-    register const char *_rdi __asm__("rdi") = path;
-    (void)_rdi;
-    register int _rsi __asm__("rsi") = flags;
-    (void)_rsi;
-    __asm__ volatile (
-        "movq $2, %rax\n"
-        "movq $0x1A4, %rdx\n"
+    File file;
+    __asm__ (
+        "movq $2, %%rax\n"
+        "movq %1, %%rdi\n"
+        "movl %2, %%esi\n"
+        "movl $0x1A4, %%edx\n"
         "syscall\n"
+        "movl %%eax, %0\n"
+        : "=r" (file)
+        : "r" (path), "r" (flags)
+        : "rax", "rdi", "rsi", "rdx", "cc"
     );
-    int file = _rax;
     if (file < 0) return -1;
     return file;
 }
 
 static inline void file_close(File file) {
     if (!file_valid(file)) return;
-
-    register int _rdi __asm__("rdi") = file;
-    (void)_rdi;
-    __asm__ volatile (
-        "movq $3, %rax\n"
+    __asm__ (
+        "movq $3, %%rax\n"
+        "movl %0, %%edi\n"
         "syscall\n"
+        :
+        : "r" (file)
+        : "rax", "rdi", "cc"
     );
 }
 
 static inline int file_read(File file, char *data, int count) {
     if (!file_valid(file)) return 0;
 
-    register int _rax __asm__("rax") = 0;
-    register int _rdi __asm__("rdi") = file;
-    (void)_rdi;
-    register void *_rsi __asm__("rsi") = (void *)data;
-    (void)_rsi;
-    register int _rdx __asm__("rdx") = count;
-    (void)_rdx;
-    __asm__ volatile (
+    int result;
+    __asm__ (
+        "movq $0, %%rax\n"
+        "movl %1, %%edi\n"
+        "movq %2, %%rsi\n"
+        "movl %3, %%edx\n"
         "syscall\n"
+        "movl %%eax, %0\n"
+        : "=r" (result)
+        : "r" (file), "r" (data), "r" (count)
+        : "rax", "rdi", "rsi", "rdx", "cc"
     );
-    int result = _rax;
     return result;
 }
 
 static inline int file_write(File file, const char *data, int count) {
     if (!file_valid(file)) return 0;
 
-    register int _rax __asm__("rax") = 1;
-    register int _rdi __asm__("rdi") = file;
-    (void)_rdi;
-    register const void *_rsi __asm__("rsi") = (const void *)data;
-    (void)_rsi;
-    register int _rdx __asm__("rdx") = count;
-    (void)_rdx;
-    __asm__ volatile (
+    int result;
+    __asm__ (
+        "movq $1, %%rax\n"
+        "movl %1, %%edi\n"
+        "movq %2, %%rsi\n"
+        "movl %3, %%edx\n"
         "syscall\n"
+        "movl %%eax, %0\n"
+        : "=r" (result)
+        : "r" (file), "r" (data), "r" (count)
+        : "rax", "rdi", "rsi", "rdx", "cc"
     );
-    int result = _rax;
     return result;
 }
 
@@ -118,13 +122,14 @@ static inline int file_size(File file) {
         long __glibc_reserved[3];
     } st;
 
-    register int _rdi __asm__("rdi") = file;
-    (void)_rdi;
-    register struct stat *_rsi __asm__("rsi") = &st;
-    (void)_rsi;
-    __asm__ volatile (
-        "movq $5, %rax\n"
+    __asm__ (
+        "movq $5, %%rax\n"
+        "movq %0, %%rdi\n"
+        "movq %1, %%rsi\n"
         "syscall\n"
+        :
+        : "r" (file), "r" (&st)
+        : "rax", "rdi", "rsi", "cc"
     );
     return st.st_size;
 }

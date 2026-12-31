@@ -4,20 +4,19 @@
 #define ARENA_ASSERT(assertion) \
     do { \
         if (!(assertion)) { \
-            register const char *_rsi __asm__("rsi") = "Assertion `" #assertion "` failed.\n"; \
-            (void)_rsi; /* To avoid the compiler from complaining */ \
-            \
-            register int _rdx __asm__("rdx") = sizeof("Assertion `" #assertion "` failed.\n") - 1; \
-            (void)_rdx; \
-            \
-            __asm__ volatile ( \
-                "movq $1, %rax\n" \
-                "movq $2, %rdi\n" \
+            const char message[] = "Assertion `" #assertion "` failed.\n"; \
+            __asm__ ( \
+                "movq $1, %%rax\n" \
+                "movq $2, %%rdi\n" \
+                "movq %0, %%rsi\n" \
+                "movq %1, %%rdx\n" \
                 "syscall\n" \
-                \
-                "movq $60, %rax\n" \
-                "movq $0xFF, %rdi\n" \
+                "movq $60, %%rax\n" \
+                "movq $0xFF, %%rdi\n" \
                 "syscall\n" \
+                : \
+                : "r" (message), "r" (sizeof(message) - 1) \
+                : "rax", "rdi", "cc" \
             ); \
         } \
     } while (0)

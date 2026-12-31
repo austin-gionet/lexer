@@ -4,20 +4,19 @@
 #define ASSERT(assertion) \
     do { \
         if (!(assertion)) { \
-            register const char *_rsi __asm__("rsi") = "Assertion `" #assertion "` failed.\n"; \
-            (void)_rsi; /* To avoid the compiler from complaining */ \
-            \
-            register int _rdx __asm__("rdx") = sizeof("Assertion `" #assertion "` failed.\n") - 1; \
-            (void)_rdx; \
-            \
-            __asm__ volatile ( \
-                "movq $1, %rax\n" \
-                "movq $2, %rdi\n" \
+            const char message[] = "Assertion `" #assertion "` failed.\n"; \
+            __asm__ ( \
+                "movq $1, %%rax\n" \
+                "movq $2, %%rdi\n" \
+                "movq %0, %%rsi\n" \
+                "movq %1, %%rdx\n" \
                 "syscall\n" \
-                \
-                "movq $60, %rax\n" \
-                "movq $0xFF, %rdi\n" \
+                "movq $60, %%rax\n" \
+                "movq $0xFF, %%rdi\n" \
                 "syscall\n" \
+                : \
+                : "r" (message), "r" (sizeof(message) - 1) \
+                : "rax", "rdi", "cc" \
             ); \
         } \
     } while (0)
@@ -96,24 +95,27 @@ static inline void print(const char *format, ...) {
     }
     __builtin_va_end(list);
 
-    register const char *_rsi __asm__("rsi") = buffer;
-    (void)_rsi;
-
-    register int _rdx __asm__("rdx") = length;
-    (void)_rdx;
-
-    __asm__ volatile (
-        "movq $1, %rax\n"
-        "movq $1, %rdi\n"
+    __asm__ (
+        "movq $1, %%rax\n"
+        "movl $1, %%edi\n"
+        "movq %0, %%rsi\n"
+        "movl %1, %%edx\n"
         "syscall\n"
+        : 
+        : "r" (buffer), "r" (length)
+        : "rax", "rdi", "rsi", "rdx", "cc"
     );
 }
 
-static inline _Noreturn void exit(int status) {
+static inline void exit(int status) {
     (void)status;
-    __asm__ volatile (
-        "movq $60, %rax\n"
+    __asm__ (
+        "movq $60, %%rax\n"
+        "movl %0, %%edi\n"
         "syscall\n"
+        :
+        : "r" (status)
+        : "rax", "rdi", "cc"
     );
     for (;;) {}
 }
