@@ -230,7 +230,6 @@ static inline Token lexer_next(Lexer *lexer, Arena *arena) {
 }
 
 static inline void token_print(Token token) {
-    // TODO: Update the array when new tokens are added.
     static const String TOKEN_TYPE_STRINGS[] = {
 #define X(type) [type] = STRING_LITERAL(#type), 
         TOKEN_TYPES
